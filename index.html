@@ -450,11 +450,15 @@
   tr.active td { background: rgba(80, 220, 130, 0.08); }
   tr.active .mname::after { content: " · used for forecast"; color: #a9f5c5; font-weight: 600; font-size: 0.72rem; }
 
+  .snowtab { white-space: nowrap; }
+
   @media (max-width: 880px) {
     .app { grid-template-columns: 1fr; }
     .sidebar { height: auto; position: static; }
     .grid { grid-template-columns: 1fr; }
     .hero-temp { font-size: 3rem; }
+    .snowtab { white-space: normal; font-size: 0.78rem; }
+    .snowtab th, .snowtab td { padding: 2px 4px; }
   }
 
   .day { color: inherit; font: inherit; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
@@ -1534,7 +1538,7 @@ function snowHTML(data, loc) {
     '<h3 style="margin:14px 0 4px;font-size:1rem">Sunshine hours</h3>' +
     '<div>' + sunChartSVG(rows) + '</div>' +
     '<div style="color:var(--muted);font-size:0.78rem;margin:6px 0 12px"><span style="color:#c8a44a">&#9632;</span> past days &nbsp; <span style="color:#ffb454">&#9632;</span> today &nbsp; <span style="color:#ffd166">&#9632;</span> forecast &nbsp;&middot; bright sunshine a day, hours on the left</div>' +
-    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;white-space:nowrap"><thead><tr style="text-align:left;color:var(--muted)"><th>Day</th><th>Base</th><th>Normal</th><th>vs normal</th><th>New snow</th><th>Sunshine</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+    '<div style="overflow-x:auto"><table class="snowtab" style="width:100%;border-collapse:collapse;font-size:0.85rem"><thead><tr style="text-align:left;color:var(--muted)"><th>Day</th><th>Base</th><th>Normal</th><th>vs normal</th><th>New snow</th><th>Sunshine</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
     '<div style="color:var(--muted);font-size:0.75rem;margin-top:12px">Snow base is modelled depth at midday, not a resort measurement, and it excludes snowmaking, so resorts with big snowmaking networks (Mottaret, for example) can have far more snow on the piste than shown here. Normal comes from ERA5-Land reanalysis for the same dates in each of the last ' + data.years + ' years, a different dataset from the forecast, so treat the comparison as a guide. Resort-reported depths on piste can differ a lot: see the <a href="https://www.les3vallees.com/en/live/weather/meribel" target="_blank" rel="noopener">official M&eacute;ribel snow report</a>. Pick the elevation you will ski at; the model grid cell is about 9 km wide. Sunshine counts time with bright direct sun, not total daylight: past days come from the model&#39;s recent analysis rather than a resort measurement, forecast days are modelled, and missing data shows as unavailable, never as zero.</div>' +
     '</section>';
 }
@@ -2165,7 +2169,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 10:03 GMT";
+const APP_BUILD = "27 Dec 2026, 10:05 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
