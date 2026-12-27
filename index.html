@@ -1559,7 +1559,8 @@ async function loadSnow(loc) {
   const rows = days.map(t => {
     const h = hist[t.slice(5)] || [];
     return {
-      date: t, depth: depth[t], fall: fall[t] == null ? null : fall[t], sun: sun[t] == null ? null : sun[t], vis: vis[t] || null,
+      date: t, depth: depth[t], fall: fall[t] == null ? null : fall[t],
+      sun: vis[t] && vis[t].sunN ? vis[t].sunH : (sun[t] == null ? null : sun[t]), vis: vis[t] || null,
       med: quantile(h, 0.5), lo: quantile(h, 0.25), hi: quantile(h, 0.75),
       isPast: t < todayStr, isToday: t === todayStr,
     };
@@ -2473,7 +2474,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 20:53 GMT";
+const APP_BUILD = "27 Dec 2026, 20:56 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
