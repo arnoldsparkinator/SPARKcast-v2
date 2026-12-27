@@ -463,6 +463,8 @@
   .stile .lab { font-size: 0.62rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .stile .tval { font-size: 2rem; font-weight: 800; line-height: 1.1; margin-top: 1px; font-variant-numeric: tabular-nums; }
   .snowgrid3 .stile .tval { font-size: 1.45rem; }
+  .snowgrid3 .stile .lab { font-size: 0.56rem; letter-spacing: 0.04em; }
+  .snowgrid3 .stile .tsub { font-size: 0.66rem; }
   .stile .tval small { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-left: 2px; }
   .stile .tsub { font-size: 0.7rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
   .stile .tsub2 { font-size: 0.68rem; color: #c9d6ea; line-height: 1.3; margin-top: 3px; }
@@ -1527,7 +1529,7 @@ function dayLabel(t) {
 }
 
 function snowChartSVG(rows, dots, rea) {
-  const W = 640, H = 240, L = 40, R = 10, T = 12, B = 34;
+  const W = 640, H = 260, L = 48, R = 10, T = 14, B = 40;
   const n = rows.length;
   let max = 10;
   rows.forEach(r => { max = Math.max(max, r.depth || 0, r.hi || 0); });
@@ -1540,7 +1542,7 @@ function snowChartSVG(rows, dots, rea) {
   let g = "";
   for (let v = 0; v <= max; v += max / 4) {
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,0.1)"/>' +
-      '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" fill="#9fb0cc" font-size="11" text-anchor="end">' + Math.round(v) + '</text>';
+      '<text x="' + (L - 6) + '" y="' + (y(v) + 5) + '" fill="#9fb0cc" font-size="15" text-anchor="end">' + Math.round(v) + '</text>';
   }
   const band = rows.filter(r => r.lo != null);
   if (band.length > 1) {
@@ -1558,14 +1560,14 @@ function snowChartSVG(rows, dots, rea) {
   if (cur.length > 1) g += '<polyline points="' + cur.join(" ") + '" fill="none" stroke="#7ec8ff" stroke-width="3" stroke-dasharray="7 4"/>';
   rows.forEach((r, i) => {
     if (r.isToday) g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#ffb454" stroke-width="1.5"/>' +
-      '<text x="' + x(i) + '" y="' + (H - B + 28) + '" fill="#ffb454" font-size="11" text-anchor="middle">today</text>';
-    if (i % 3 === 0 && !r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 14) + '" fill="#9fb0cc" font-size="10" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+      '<text x="' + x(i) + '" y="' + (H - B + 32) + '" fill="#ffb454" font-size="14" text-anchor="middle">today</text>';
+    if (i % 3 === 0 && !r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
   });
   (dots || []).forEach(d => {
     const i = rows.findIndex(r => r.date === d.date);
     if (i < 0) return;
     g += '<circle cx="' + x(i) + '" cy="' + y(d.cm) + '" r="5" fill="' + d.color + '" stroke="#0b1220" stroke-width="1.5"/>';
-    if (d.label) g += '<text x="' + Math.min(x(i), W - R - 14) + '" y="' + (y(d.cm) - 9) + '" fill="' + d.color + '" font-size="11" font-weight="700" text-anchor="middle">' + Math.round(d.cm) + '</text>';
+    if (d.label) g += '<text x="' + Math.min(x(i), W - R - 14) + '" y="' + (y(d.cm) - 11) + '" fill="' + d.color + '" font-size="15" font-weight="700" text-anchor="middle">' + Math.round(d.cm) + '</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Snow base chart">' + g + '</svg>';
 }
@@ -1577,7 +1579,7 @@ function sunTxt(v) {
 }
 
 function sunChartSVG(rows) {
-  const W = 640, H = 130, L = 40, R = 10, T = 10, B = 34;
+  const W = 640, H = 150, L = 48, R = 10, T = 12, B = 40;
   const n = rows.length;
   let max = 4;
   rows.forEach(r => { if (r.sun != null) max = Math.max(max, r.sun); });
@@ -1591,7 +1593,7 @@ function sunChartSVG(rows) {
   for (let k = 0; k <= 2; k++) {
     const v = max * k / 2;
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(255,255,255,0.1)"/>' +
-      '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" fill="#9fb0cc" font-size="11" text-anchor="end">' + Math.round(v) + '</text>';
+      '<text x="' + (L - 6) + '" y="' + (y(v) + 5) + '" fill="#9fb0cc" font-size="15" text-anchor="end">' + Math.round(v) + '</text>';
   }
   rows.forEach((r, i) => {
     if (r.sun == null) return;
@@ -1599,8 +1601,8 @@ function sunChartSVG(rows) {
     const top = y(r.sun);
     g += '<rect x="' + bx(i) + '" y="' + top + '" width="' + bw + '" height="' + Math.max(1, (H - B) - top) + '" rx="2" fill="' + col + '"' + (r.sun < 0.05 ? ' opacity="0.25"' : '') + '/>';
     if (r.isToday) g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#ffb454" stroke-width="1.5" opacity="0.5"/>';
-    if (i % 3 === 0) g += '<text x="' + x(i) + '" y="' + (H - B + 14) + '" fill="#9fb0cc" font-size="10" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
-    if (r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 28) + '" fill="#ffb454" font-size="11" text-anchor="middle">today</text>';
+    if (i % 3 === 0) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+    if (r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 32) + '" fill="#ffb454" font-size="14" text-anchor="middle">today</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Daily sunshine hours chart">' + g + '</svg>';
 }
@@ -1614,7 +1616,7 @@ function snowColour(ratio) {
 }
 
 function snowFallSVG(rows) {
-  const W = 640, H = 92, L = 4, R = 4, T = 14, B = 18;
+  const W = 640, H = 120, L = 4, R = 4, T = 20, B = 26;
   const fut = rows.filter(r => !r.isPast);
   const n = fut.length || 1;
   let max = 1;
@@ -1630,8 +1632,8 @@ function snowFallSVG(rows) {
     const top = y(v);
     const h = Math.max(v > 0 ? 2 : 0, (H - B) - top);
     if (v > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="#7ec8ff"' + (r.isToday ? ' opacity="0.8"' : '') + '/>';
-    if (v >= 4) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (top - 4).toFixed(1) + '" fill="#cfe4ff" font-size="10" text-anchor="middle">' + Math.round(v) + '</text>';
-    if (i % 3 === 0) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 13) + '" fill="#9fb0cc" font-size="9" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+    if (v >= 4) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (top - 5).toFixed(1) + '" fill="#cfe4ff" font-size="15" text-anchor="middle">' + Math.round(v) + '</text>';
+    if (i % 3 === 0) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="New snow each day, centimetres">' + g + '</svg>';
 }
@@ -1687,7 +1689,7 @@ function snowHTML(data, loc) {
     '<div class="snowhead"><h2>Snow base</h2><span class="snowplace">' + escapeHtml(loc.name) + '</span></div>' +
     '<div class="snowbar">' +
       '<select id="snowElevPick" aria-label="Elevation">' + opts + '</select>' +
-      (links.report ? '<a class="chip" href="' + links.report + '" target="_blank" rel="noopener">&#127966; Resort report</a>' : '') +
+      (links.report ? '<a class="chip" href="' + links.report + '" target="_blank" rel="noopener">&#127956;&#65039; Resort report</a>' : '') +
       (links.cams ? '<a class="chip" href="' + links.cams + '" target="_blank" rel="noopener">&#128247; Webcams</a>' : '') +
     '</div>' +
     '<div class="snowgrid2">' +
@@ -1726,7 +1728,7 @@ function snowHTML(data, loc) {
       '<span><i style="background:#ffd166"></i>forecast</span>' +
       '<span>hours a day</span>' +
     '</div>' +
-    '<div class="secthead">&#127787;&#65039; Fog risk</div>' +
+    '<div class="secthead">&#9729;&#65039; Fog risk</div>' +
     (poorAhead.length
       ? '<div class="chips">' + poorAhead.map(r => '<span class="chip2">' + (r.isToday ? 'Today' : dayLabel(r.date)) + ' &middot; ' + r.vis.hrs + ' h' + (r.vis.min != null ? ' &middot; to ' + Math.round(r.vis.min) + ' m' : '') + '</span>').join('') + '</div>'
       : '<div class="tsub">No foggy ski days in the next two weeks.</div>') +
@@ -1735,7 +1737,7 @@ function snowHTML(data, loc) {
       (poorOdd && poorPast.length ? ' &middot; ' : '') +
       (poorPast.length ? 'fog last week: ' + poorPast.length + (poorPast.length === 1 ? ' day' : ' days') : '') + '</div>' : '') +
     '<div class="secthead">15 days</div>' +
-    '<div style="overflow-x:auto"><table class="snowtab"><thead><tr><th>Day</th><th>&#10052;&#65039; Model</th><th>&#127784;&#65039; New</th><th>&#9728;&#65039; Sun</th><th>&#127787;&#65039; Fog</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+    '<div style="overflow-x:auto"><table class="snowtab"><thead><tr><th>Day</th><th>&#10052;&#65039; Model</th><th>&#10052;&#65039; New</th><th>&#9728;&#65039; Sun</th><th>&#9729;&#65039; Fog</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
     '<details class="snowmore"><summary>What these numbers mean</summary><div>' +
       '<p><b>On the ground</b> is the nearest M&eacute;t&eacute;o-France snow station: natural depth, read about once a day, not a piste base, so grooming and snowmaking are not included. Source: <a href="https://www.data.gouv.fr/datasets/archive-reseau-nivo-meteorologique" target="_blank" rel="noopener">M&eacute;t&eacute;o-France open data</a> (Licence Ouverte 2.0).</p>' +
       '<p><b>vs normal</b> compares the same-cell ERA5-Land reanalysis for the date with the ' + medNote + ' for the same dates' + (data.yearsMissing && data.yearsMissing.length ? ' (' + data.yearsMissing.join(', ') + ' unavailable)' : '') + '. The reanalysis and the median are the same dataset, so they are the like-for-like pair.</p>' +
@@ -2375,7 +2377,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 19:39 GMT";
+const APP_BUILD = "27 Dec 2026, 19:43 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
