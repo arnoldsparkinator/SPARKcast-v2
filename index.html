@@ -1446,6 +1446,17 @@ async function loadSnow(loc) {
   return { at: Date.now(), rows, years, yearsMissing, gridElev: fc.elevation, todayStr, recent };
 }
 
+function resortLinks(name) {
+  const n = String(name || "");
+  if (/m[\u00e9e]ribel|mottaret|thorens|courchevel|menuires|3 vall/i.test(n)) {
+    return { report: "https://www.les3vallees.com/en/live/weather/meribel", reportLabel: "M\u00e9ribel resort report", cams: "https://www.les3vallees.com/en/live/webcams", camsLabel: "Webcams" };
+  }
+  if (/coches|plagne|champagny|montchavin|arc 1|arc 2/i.test(n)) {
+    return { report: "https://www.la-plagne.com/decouvrir-la-plagne/domaine-skiable", reportLabel: "La Plagne ski area", cams: "https://www.la-plagne.com/decouvrir-la-plagne/domaine-skiable/webcams", camsLabel: "Webcams" };
+  }
+  return { report: "", reportLabel: "", cams: "", camsLabel: "" };
+}
+
 function snowVerdict(ratio, diff) {
   if (ratio == null) return "";
   if (diff > -3 && diff < 3) return "about normal";
@@ -1566,11 +1577,7 @@ function snowHTML(data, loc) {
   const reaRatio = reaToday != null && today.med ? reaToday / today.med : null;
   const reaDiff = reaToday != null && today.med != null ? reaToday - today.med : null;
   const verdict = snowVerdict(reaRatio, reaDiff);
-  const camUrl = /m[\u00e9e]ribel|mottaret|thorens|courchevel|menuires|3 vall/i.test(loc.name)
-    ? "https://www.les3vallees.com/en/live/webcams"
-    : /coches|plagne|champagny|montchavin|arc 1|arc 2/i.test(loc.name)
-      ? "https://www.la-plagne.com/decouvrir-la-plagne/domaine-skiable/webcams"
-      : "";
+  const links = resortLinks(loc.name);
   const poorAhead = rows.filter(r => !r.isPast && r.vis && r.vis.hrs >= 2).slice(0, 5);
   const poorOdd = rows.filter(r => !r.isPast && r.vis && r.vis.hrs === 1).length;
   const poorPast = rows.filter(r => r.isPast && r.vis && r.vis.hrs >= 2);
@@ -1582,7 +1589,7 @@ function snowHTML(data, loc) {
   }).join("");
   return '<section class="card">' +
     '<h2 style="margin:0 0 6px">Snow base: ' + escapeHtml(loc.name) + '</h2>' +
-    '<div style="display:inline-block;margin:0 0 8px;padding:3px 9px;border-radius:999px;background:rgba(255,209,102,0.15);color:#ffd166;font-size:0.78rem">Modelled depth, excludes snowmaking &middot; <a href="https://www.les3vallees.com/en/live/weather/meribel" target="_blank" rel="noopener" style="color:#ffd166">M&eacute;ribel resort report</a>' + (camUrl ? ' &middot; <a href="' + camUrl + '" target="_blank" rel="noopener" style="color:#ffd166">Webcams</a>' : '') + '</div>' +
+    '<div style="display:inline-block;margin:0 0 8px;padding:3px 9px;border-radius:999px;background:rgba(255,209,102,0.15);color:#ffd166;font-size:0.78rem">Modelled depth, excludes snowmaking' + (links.report ? ' &middot; <a href="' + links.report + '" target="_blank" rel="noopener" style="color:#ffd166">' + escapeHtml(links.reportLabel) + '</a>' : '') + (links.cams ? ' &middot; <a href="' + links.cams + '" target="_blank" rel="noopener" style="color:#ffd166">' + escapeHtml(links.camsLabel) + '</a>' : '') + '</div>' +
     '<div id="snowObs"></div>' +
     '<div style="color:var(--muted);font-size:0.85rem;margin-bottom:10px">Elevation: <select id="snowElevPick" style="background:rgba(255,255,255,0.1);color:var(--text);border:1px solid var(--stroke);border-radius:8px;padding:4px 6px">' + opts + '</select></div>' +
     '<div id="snowModel"><div style="font-size:0.78rem;color:#ffd166;text-transform:uppercase;letter-spacing:0.04em">Modelled, no snowmaking &middot; cell ' + Math.round(data.gridElev) + ' m</div><div id="snowModelNum" style="font-size:2.2rem;font-weight:700">' + cmTxt(today.depth) + '</div></div>' +
@@ -1596,8 +1603,8 @@ function snowHTML(data, loc) {
       (sunPastKnown ? ', <b>' + Math.round(sunPast) + ' h</b> over the last ' + past7.length + ' days' : '') +
       ', <b>' + Math.round(sunNext) + ' h</b> forecast in the next 7 days.</div>' +
     '<div style="margin-bottom:12px">' + (poorAhead.length
-      ? '<b>Poor-visibility days (modelled, daylight):</b> ' + poorAhead.map(r => (r.isToday ? 'today' : dayLabel(r.date)) + ' <b>' + r.vis.hrs + ' h</b> under 1 km' + (r.vis.min != null ? ' (lowest ' + Math.round(r.vis.min) + ' m at ' + r.vis.at + ')' : '')).join(' &middot; ')
-      : 'No day from today on with several daylight hours under 1 km of modelled visibility.') +
+      ? '<b>Poor-visibility days (modelled, 08:00&ndash;16:00 local):</b> ' + poorAhead.map(r => (r.isToday ? 'today' : dayLabel(r.date)) + ' <b>' + r.vis.hrs + ' h</b> under 1 km' + (r.vis.min != null ? ' (lowest ' + Math.round(r.vis.min) + ' m at ' + r.vis.at + ')' : '')).join(' &middot; ')
+      : 'No day from today on with several hours under 1 km of modelled visibility in 08:00&ndash;16:00 local.') +
       (poorOdd ? ' <span style="color:var(--muted)">Single poor hour on ' + poorOdd + (poorOdd === 1 ? ' day' : ' days') + ', in the table.</span>' : '') +
       (poorPast.length ? ' <span style="color:var(--muted)">Past week: ' + poorPast.length + (poorPast.length === 1 ? ' day' : ' days') + ' with poor spells.</span>' : '') + '</div>' +
     '<div id="snowChart">' + snowChartSVG(rows, [], data.recent) + '</div>' +
@@ -1607,7 +1614,7 @@ function snowHTML(data, loc) {
     '<div>' + sunChartSVG(rows) + '</div>' +
     '<div style="color:var(--muted);font-size:0.78rem;margin:6px 0 12px"><span style="color:#c8a44a">&#9632;</span> past days &nbsp; <span style="color:#ffb454">&#9632;</span> today &nbsp; <span style="color:#ffd166">&#9632;</span> forecast &nbsp;&middot; bright sunshine a day, hours on the left</div>' +
     '<div style="overflow-x:auto"><table class="snowtab" style="width:100%;border-collapse:collapse;font-size:0.85rem"><thead><tr style="text-align:left;color:var(--muted)"><th>Day</th><th>Base</th><th>Snow</th><th>Sunshine</th><th>Vis &lt;1 km</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
-    '<div style="color:var(--muted);font-size:0.75rem;margin-top:12px">The white line is ERA5-Land reanalysis depth for the past week, the same dataset as the median, so those two are the like-for-like pair. The dashed blue line is the forecast model&#39;s depth from today on, not a resort measurement and excluding snowmaking; its cell here sits at about ' + Math.round(data.gridElev) + ' m, the resort-centre altitude, so it reads well below the pistes above that and is not comparable with the median. The median is the same dates in each of the last ' + data.years + ' years of ERA5-Land reanalysis' + (data.yearsMissing && data.yearsMissing.length ? ', with ' + data.yearsMissing.join(', ') + ' missing' : '') + '; it is the reanalysis, not the model, that the percentage compares with it. The resort&#39;s own report gives depths for the centre and for altitude: <a href="https://www.les3vallees.com/en/live/weather/meribel" target="_blank" rel="noopener">official M&eacute;ribel snow report</a>. Pick the elevation you will ski at; the model grid cell is about 9 km wide. Sunshine counts time with bright direct sun, not total daylight: past days come from the model&#39;s recent analysis rather than a resort measurement, forecast days are modelled, and missing data shows as unavailable, never as zero. Poor visibility counts daylight hours (08:00-16:00) where the model&#39;s surface visibility is under 1 km, at its grid cell (' + Math.round(data.gridElev) + ' m here), so fog higher up the mountain can be worse or better than this; the webcams show the actual view.</div>' +
+    '<div style="color:var(--muted);font-size:0.75rem;margin-top:12px">The white line is ERA5-Land reanalysis depth for the past week, the same dataset as the median, so those two are the like-for-like pair. The dashed blue line is the forecast model&#39;s depth from today on, not a resort measurement and excluding snowmaking; its cell here sits at about ' + Math.round(data.gridElev) + ' m, the resort-centre altitude, so it reads well below the pistes above that and is not comparable with the median. The median is the same dates in each of the last ' + data.years + ' years of ERA5-Land reanalysis' + (data.yearsMissing && data.yearsMissing.length ? ', with ' + data.yearsMissing.join(', ') + ' missing' : '') + '; it is the reanalysis, not the model, that the percentage compares with it. ' + (links.report ? 'The resort&#39;s own figures give depths for the centre and for altitude: <a href="' + links.report + '" target="_blank" rel="noopener">' + escapeHtml(links.reportLabel) + '</a>.' : 'Check the resort&#39;s own report for depths on the piste.') + ' Pick the elevation you will ski at; the model grid cell is about 9 km wide. Sunshine counts time with bright direct sun, not total daylight: past days come from the model&#39;s recent analysis rather than a resort measurement, forecast days are modelled, and missing data shows as unavailable, never as zero. Poor visibility counts hours between 08:00 and 16:00 local time (a fixed ski-day window, not sunrise to sunset) where the model&#39;s surface visibility is under 1 km, at its grid cell (' + Math.round(data.gridElev) + ' m here), so fog higher up the mountain can be worse or better than this; the webcams show the actual view.</div>' +
     '</section>';
 }
 function snowErrorHTML(msg) {
@@ -1683,7 +1690,7 @@ async function fillSnowObs(loc) {
     }).join("");
     cur.innerHTML = '<div style="margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(126,200,255,0.4);background:rgba(126,200,255,0.08)">' +
       '<div style="font-size:0.78rem;color:#7ec8ff;text-transform:uppercase;letter-spacing:0.04em">Measured on the ground</div>' + rows +
-      '<div style="color:var(--muted);font-size:0.75rem;margin-top:8px">Natural snow depth at the nearest M\u00e9t\u00e9o-France snow station, read about once a day. It is not a piste base and may not include grooming or snowmaking on the slopes. Source: <a href="https://www.data.gouv.fr/datasets/archive-reseau-nivo-meteorologique" target="_blank" rel="noopener">M&eacute;t&eacute;o-France open data</a> (Licence Ouverte 2.0). Resort piste reports: <a href="https://www.meribel.net/informations-pratiques/ouverture-plan-pistes-3-vallees/" target="_blank" rel="noopener">M&eacute;ribel</a>.</div></div>';
+      '<div style="color:var(--muted);font-size:0.75rem;margin-top:8px">Natural snow depth at the nearest M\u00e9t\u00e9o-France snow station, read about once a day. It is not a piste base and may not include grooming or snowmaking on the slopes. Source: <a href="https://www.data.gouv.fr/datasets/archive-reseau-nivo-meteorologique" target="_blank" rel="noopener">M&eacute;t&eacute;o-France open data</a> (Licence Ouverte 2.0). Resort piste report: ' + (resortLinks(loc.name).report ? '<a href="' + resortLinks(loc.name).report + '" target="_blank" rel="noopener">' + escapeHtml(resortLinks(loc.name).reportLabel) + '</a>.' : 'see the resort website.') + '</div></div>';
     // shrink the modelled figure now that a measured one is the headline
     const mn = document.getElementById("snowModelNum");
     if (mn) { mn.style.fontSize = "1.3rem"; mn.style.color = "#ffd166"; }
@@ -2237,7 +2244,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 10:23 GMT";
+const APP_BUILD = "27 Dec 2026, 10:25 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
