@@ -1561,7 +1561,8 @@ function snowChartSVG(rows, dots, rea) {
   rows.forEach((r, i) => {
     if (r.isToday) g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#ffb454" stroke-width="1.5"/>' +
       '<text x="' + x(i) + '" y="' + (H - B + 32) + '" fill="#ffb454" font-size="14" text-anchor="middle">today</text>';
-    if (i % 3 === 0 && !r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+    const nearToday = ti >= 0 && Math.abs(i - ti) <= 1;
+    if (((i % 3 === 0 && i !== n - 1) || i === n - 1) && !r.isToday && !nearToday) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
   });
   (dots || []).forEach(d => {
     const i = rows.findIndex(r => r.date === d.date);
@@ -1601,7 +1602,8 @@ function sunChartSVG(rows) {
     const top = y(r.sun);
     g += '<rect x="' + bx(i) + '" y="' + top + '" width="' + bw + '" height="' + Math.max(1, (H - B) - top) + '" rx="2" fill="' + col + '"' + (r.sun < 0.05 ? ' opacity="0.25"' : '') + '/>';
     if (r.isToday) g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#ffb454" stroke-width="1.5" opacity="0.5"/>';
-    if (i % 3 === 0) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+    const adjToday = (i > 0 && rows[i - 1].isToday) || r.isToday || (i < n - 1 && rows[i + 1].isToday);
+    if (((i % 3 === 0 && i !== n - 1) || i === n - 1) && !adjToday) g += '<text x="' + x(i) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
     if (r.isToday) g += '<text x="' + x(i) + '" y="' + (H - B + 32) + '" fill="#ffb454" font-size="14" text-anchor="middle">today</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Daily sunshine hours chart">' + g + '</svg>';
@@ -1633,7 +1635,7 @@ function snowFallSVG(rows) {
     const h = Math.max(v > 0 ? 2 : 0, (H - B) - top);
     if (v > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="#7ec8ff"' + (r.isToday ? ' opacity="0.8"' : '') + '/>';
     if (v >= 4) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (top - 5).toFixed(1) + '" fill="#cfe4ff" font-size="15" text-anchor="middle">' + Math.round(v) + '</text>';
-    if (i % 3 === 0) g += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="middle">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
+    if (i % 3 === 0 || i === n - 1) g += '<text x="' + (i === n - 1 ? (x + bw).toFixed(1) : (x + bw / 2).toFixed(1)) + '" y="' + (H - B + 17) + '" fill="#9fb0cc" font-size="14" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '">' + parseInt(r.date.slice(8), 10) + '/' + parseInt(r.date.slice(5, 7), 10) + '</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="New snow each day, centimetres">' + g + '</svg>';
 }
@@ -2377,7 +2379,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 19:43 GMT";
+const APP_BUILD = "27 Dec 2026, 19:46 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
