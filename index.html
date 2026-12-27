@@ -1571,8 +1571,9 @@ function snowHTML(data, loc) {
     : /coches|plagne|champagny|montchavin|arc 1|arc 2/i.test(loc.name)
       ? "https://www.la-plagne.com/decouvrir-la-plagne/domaine-skiable/webcams"
       : "";
-  const poorAhead = rows.filter(r => !r.isPast && r.vis && r.vis.hrs > 0).slice(0, 5);
-  const poorPast = rows.filter(r => r.isPast && r.vis && r.vis.hrs > 0);
+  const poorAhead = rows.filter(r => !r.isPast && r.vis && r.vis.hrs >= 2).slice(0, 5);
+  const poorOdd = rows.filter(r => !r.isPast && r.vis && r.vis.hrs === 1).length;
+  const poorPast = rows.filter(r => r.isPast && r.vis && r.vis.hrs >= 2);
   const medYears = data.years < SNOW_YEARS
     ? ' &middot; median from ' + data.years + ' of ' + SNOW_YEARS + ' years (' + ((data.yearsMissing || []).join(', ') || 'none') + ' unavailable)'
     : ' &middot; median of ' + data.years + ' years';
@@ -1595,8 +1596,9 @@ function snowHTML(data, loc) {
       (sunPastKnown ? ', <b>' + Math.round(sunPast) + ' h</b> over the last ' + past7.length + ' days' : '') +
       ', <b>' + Math.round(sunNext) + ' h</b> forecast in the next 7 days.</div>' +
     '<div style="margin-bottom:12px">' + (poorAhead.length
-      ? 'Poor visibility (modelled, daylight): ' + poorAhead.map(r => (r.isToday ? 'today' : dayLabel(r.date)) + ' <b>' + r.vis.hrs + ' h</b> under 1 km' + (r.vis.min != null ? ' (lowest ' + Math.round(r.vis.min) + ' m at ' + r.vis.at + ')' : '')).join(' &middot; ')
-      : 'No daylight hours under 1 km of modelled visibility from today on.') +
+      ? '<b>Poor-visibility days (modelled, daylight):</b> ' + poorAhead.map(r => (r.isToday ? 'today' : dayLabel(r.date)) + ' <b>' + r.vis.hrs + ' h</b> under 1 km' + (r.vis.min != null ? ' (lowest ' + Math.round(r.vis.min) + ' m at ' + r.vis.at + ')' : '')).join(' &middot; ')
+      : 'No day from today on with several daylight hours under 1 km of modelled visibility.') +
+      (poorOdd ? ' <span style="color:var(--muted)">Single poor hour on ' + poorOdd + (poorOdd === 1 ? ' day' : ' days') + ', in the table.</span>' : '') +
       (poorPast.length ? ' <span style="color:var(--muted)">Past week: ' + poorPast.length + (poorPast.length === 1 ? ' day' : ' days') + ' with poor spells.</span>' : '') + '</div>' +
     '<div id="snowChart">' + snowChartSVG(rows, [], data.recent) + '</div>' +
     '<div id="snowDotLegend" style="color:var(--muted);font-size:0.78rem;margin:6px 0 0"></div>' +
@@ -2235,7 +2237,7 @@ function wireSearch() {
   document.getElementById("precipBtn").addEventListener("click", () => setPrecip(state.precip === "mm" ? "in" : "mm"));
 }
 
-const APP_BUILD = "27 Dec 2026, 10:22 GMT";
+const APP_BUILD = "27 Dec 2026, 10:23 GMT";
 /* Reload when a newer version has been published (fixes stale home-screen copies). */
 let updateChecking = false;
 async function checkForUpdate() {
